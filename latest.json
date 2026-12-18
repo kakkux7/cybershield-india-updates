@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "channel": "beta",
-  "latestVersion": "0.9.7",
-  "versionCode": 17,
+  "latestVersion": "0.9.8",
+  "versionCode": 18,
   "published": true,
-  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.7",
-  "releaseNotes": "Improved official update checking, fixed stale release information, clearer Gemini AI errors, and enhanced online AI reliability.The app's update feed will then announce the new signed release.The v0.9.7 repair is in GitHub source code but has not yet been published as a signed Android update.",
-  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.7/CyberShield-India-v0.9.7.apk",
-  "apkSha256": "0f28d2446773293b8fd40365d351b5d61e3c50b52aa8cd3197e235fc976bd473"
+  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.8",
+  "releaseNotes": "Adds the optional AI Companion on Home and improves offline guidance. Update checks retry after connection failures. Android resumes a requested installation after permission approval and verifies the APK version, checksum and signing certificate. Includes clearer UPI QR details and grouped permission reviews.",
+  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.8/CyberShield-India-v0.9.8.apk",
+  "apkSha256": "d31353ebf7c969b1f3660d2c73557deb9778ae51c71f441f0e4d64a90cbca15e"
 }
