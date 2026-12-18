@@ -63,11 +63,20 @@ async function fallback(kind,payload){
   throw Error('Real online AI needs a deployed server with an authorized provider key. Offline safety guidance still works.');
 }
 async function call(kind,payload={}){
+  if(kind==='companion'){
+    const question=String(payload.question||'').trim();
+    if(question.length<2)throw Error('Please enter a longer question.');
+    if(/\b(?:otp|upi[ -]?pin|passcode|password|cvv|one[ -]?time[ -]?password)\s*(?:[:=]\s*\S{3,}|(?:is\s*)?\d{3,})/i.test(question))
+      throw Error('Remove secret codes before using online AI.');
+  }
   const id=String(++counter);
   if(native())return new Promise((resolve,reject)=>{
-    pending.set(id,{resolve,reject});
-    try{window.CyberShieldAndroid.onlineRequest(kind,JSON.stringify(payload),id);}catch(e){pending.delete(id);reject(e);}
-    setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(Error('Network request timed out. No verified result.'));}},90000);
+    const timeout=setTimeout(()=>{
+      if(pending.delete(id))reject(Error('Network request timed out. No verified result.'));
+    },90000);
+    pending.set(id,{resolve,reject,timeout});
+    try{window.CyberShieldAndroid.onlineRequest(kind,JSON.stringify(payload),id);}catch(e){clearTimeout(timeout);pending.delete(id);reject(e);}
+
   });
   if(kind==='updates'){
     // A public signed release is authoritative even when the deployed backend is older.
@@ -111,12 +120,12 @@ async function call(kind,payload={}){
 }
 window.CyberShieldOnlineReceive=(id,report)=>{
   const item=pending.get(String(id));if(!item)return;
-  pending.delete(String(id));
+  clearTimeout(item.timeout);pending.delete(String(id));
   if(!report?.ok){item.reject(Error(report?.error||'Connection unavailable'));return;}
   item.resolve(report.data||{});
 };
 async function connectivity(){
-  put('cs-connectivity-message','Connecting to the CyberShield online server… Render Free hosting may take about a minute to wake up. No paid AI or reputation services are enabled.');
+  put('cs-connectivity-message','Connecting to the CyberShield online server… Render Free hosting may take about a minute to wake up. Checking configured services.');
   try{
     const d=await call('status');status=d;
     if($('cs-connectivity-light'))$('cs-connectivity-light').style.color=d.dnsEvidenceSupported?'#26cf96':'#f3be60';
@@ -178,17 +187,29 @@ async function phoneLookup(){
     put('number-online-result',`Number: ${d.maskedNumber||'masked'}\nPossible number: ${d.possible===true?'Yes':d.possible===false?'No':'Not verified'}\nFormat validity: ${d.valid===true?'Valid format':d.valid===false?'Invalid format':'Unknown'}\nCountry/region: ${d.countryCode||'Unknown'}${d.region?' ('+d.region+')':''}\nLine type: ${d.lineType||'Unknown'}\nCarrier: ${d.carrier||'Unknown'}\nOnline provider check: ${d.providerChecked?'Completed':'NOT completed'}\nWhatsApp account: ${d.whatsappStatus||"NOT verifiable"}\nPrivate name/owner: Not available\nFake or spoofed number: Cannot be established from carrier data\nFraud reputation: UNKNOWN\n${d.providerWarning||''}\n\n${d.important}`);
   }catch(e){put('number-online-result','Number details could not be checked: '+e.message+'. No caller reputation verdict.');}
 }
+let questionRevision=0,asking=false;
+for(const [id,event] of [['companion-form','submit'],['companion-question','input'],['ai-opt-in','change']]){
+  $(id)?.addEventListener(event,()=>{questionRevision++;if(event!=='submit')$('companion-result').hidden=true;});
+}
 async function askAI(){
+  if(asking)return;
   const q=$('companion-question')?.value?.trim();if(!q){put('companion-result','Enter a question.');return;}
   if(!$('ai-opt-in')?.checked){put('companion-result','Consent required before sending a question to remote AI. Remove private details.');return;}
+  const revision=++questionRevision;
+  const button=$('companion-online');
+  asking=true;if(button)button.disabled=true;
   put('companion-result','Consulting the configured online security assistant…');
-  try{const data=await call('companion',{question:q});put('companion-result',(data.source||'AI')+' advice (NOT a verified security verdict):\n'+data.answer+'\n\n'+(data.important||'Do not share private data with AI.'));}
+  try{const data=await call('companion',{question:q});
+    if(revision!==questionRevision)return;
+    if(typeof data?.answer!=='string'||!data.answer.trim())throw Error('No usable live response');
+    put('companion-result',(data.source||'AI')+' advice (NOT a verified security verdict):\n'+data.answer+'\n\n'+(data.important||'Do not share private data with AI.'));}
   catch(e){
+  if(revision!==questionRevision)return;
   // Keep the product usable without falsely labelling local rule-based help as Gemini AI.
   let advice='';
   try{advice=companionAdvice(q).answer;}catch{advice='Never share OTPs, passwords or UPI PINs; use official channels to verify.';}
-  put('companion-result','Live Gemini AI unavailable ('+String(e.message).slice(0,140)+').\nOFFLINE RULE-BASED SAFETY GUIDANCE (not AI, not verification):\n'+advice);
-}
+  put('companion-result','Live AI unavailable ('+String(e.message).slice(0,140)+').\nOFFLINE RULE-BASED SAFETY GUIDANCE (not AI, not verification):\n'+advice);
+}finally{asking=false;if(button)button.disabled=false;}
 }
 function installedVersion(){
   try{return native() && window.CyberShieldAndroid.appVersion ? window.CyberShieldAndroid.appVersion() : APP_VERSION;}
@@ -196,9 +217,11 @@ function installedVersion(){
 }
 function installedVersionCode(){
   try{return native() && window.CyberShieldAndroid.appVersionCode ? Number(window.CyberShieldAndroid.appVersionCode()) : 18;}
-  catch{return 9;}
+  catch{return 18;}
 }
-let lastUpdateCheck=0;
+let lastUpdateCheck=0,checkSequence=0;
+let offeredVersion='';
+const buildLabel=version=>(native()?'Installed: v':'Web app: v')+version;
 let readyToInstall=false;
 let verifiedUpdateVersion='';
 const playStoreBuild=()=>Boolean(native() && window.CyberShieldAndroid.isPlayStoreDistribution?.());
@@ -215,7 +238,8 @@ async function checkUpdates(force=false){
   }
   const pill=$('update-count-badge');if(pill)pill.textContent='v'+current;
   if(!force && Date.now()-lastUpdateCheck<15*60*1000)return;
-  lastUpdateCheck=Date.now();
+  const sequence=++checkSequence;
+  lastUpdateCheck=0;
   put('cs-update-details','Checking official published release information…');
   $('cs-update-open').hidden=true;
   if($('cs-update-banner'))$('cs-update-banner').hidden=true;
@@ -224,16 +248,26 @@ async function checkUpdates(force=false){
   if($('cs-update-install'))$('cs-update-install').hidden=true;
   try{
     const data=await call('updates');
+    if(sequence!==checkSequence)return;
     if(data.checked!==true || data.feedConfigured===false){
-      put('cs-update-details',`Installed: v${current}. UPDATE SERVER UNAVAILABLE (the public release feed may be missing, HTTP 404).\nYour other CyberShield tools can still work. Latest version UNKNOWN; this is not an all-clear. Try again after the publisher announces a signed release.`);
+      put('cs-update-details',`${buildLabel(current)}. UPDATE SERVER UNAVAILABLE (the public release feed may be missing, HTTP 404).\nYour other CyberShield tools can still work. Latest version UNKNOWN; this is not an all-clear. Try again after the publisher announces a signed release.`);
       return;
     }
     if(!data.published){
-      put('cs-update-details',`Installed: v${current}. Release feed reachable, but NO newer public signed release is announced.\n${data.releaseNotes||''}`);
+      offeredVersion='';
+      put('cs-update-details',`${buildLabel(current)}. Release feed reachable, but NO newer public signed release is announced.\n${data.releaseNotes||''}`);
       return;
     }
     if(!isTrustedReleasePage(data.releasePage))throw Error('Release URL is not an approved official page');
+    lastUpdateCheck=Date.now();
+    if(!native()){
+      latestRelease=data.releasePage;
+      $('cs-update-open').hidden=false;
+      put('cs-update-details',buildLabel(current)+'. Latest signed Android beta: v'+data.latestVersion+'. Check for an in-app update on your Android device.');
+      return;
+    }
     const newer=newerRelease(data,current,installedVersionCode());
+    offeredVersion=newer?data.latestVersion:'';
     if(newer){
       latestRelease=data.releasePage;
       put('cs-update-details',`UPDATE AVAILABLE: v${data.latestVersion}\nYou have v${current}.\nWhat's new: ${data.releaseNotes||'A newer version has been published.'}\nOpen the official page to review the release. You must approve installation; signatures must match.`);
@@ -244,9 +278,10 @@ async function checkUpdates(force=false){
       }
       if($('cs-update-banner'))$('cs-update-banner').hidden=false;
       if($('cs-update-install'))$('cs-update-install').hidden=!(readyToInstall && verifiedUpdateVersion===data.latestVersion);
-    } else put('cs-update-details',`Installed: v${current}. The official release feed reports v${data.latestVersion}. No newer compatible version is announced.\n${data.releaseNotes||''}`);
+    } else put('cs-update-details',`${buildLabel(current)}. The official release feed reports v${data.latestVersion}. No newer compatible version is announced.\n${data.releaseNotes||''}`);
   }catch(e){
-    put('cs-update-details',`Installed: v${current}. Could not verify updates: ${e.message}.\nUpdate status is UNKNOWN, not up to date.`);
+    if(sequence!==checkSequence)return;
+    put('cs-update-details',`${buildLabel(current)}. Could not verify updates: ${e.message}.\nUpdate status is UNKNOWN, not up to date.`);
   }
 }
 window.addEventListener('CyberShieldQRDecoded',e=>{
@@ -275,6 +310,12 @@ window.CyberShieldReceiveSignedUpdate=(result)=>{
   const state=result?.status||'error';
   put('cs-update-install-status',result?.message||'Installer status unknown.');
   if(state==='ready'){
+    if(!native()||playStoreBuild()||!offeredVersion||result.version!==offeredVersion){
+      readyToInstall=false;verifiedUpdateVersion='';
+      if($('cs-update-install'))$('cs-update-install').hidden=true;
+      put('cs-update-install-status','The release changed. Check for updates again.');
+      return;
+    }
     readyToInstall=true;
     verifiedUpdateVersion=String(result?.version||'');
     if($('cs-update-install'))$('cs-update-install').hidden=false;
@@ -297,7 +338,7 @@ $('cs-update-download')?.addEventListener('click',()=>{
   }
 });
 $('cs-update-install')?.addEventListener('click',()=>{
-  if(native() && readyToInstall)window.CyberShieldAndroid.installVerifiedUpdate();
+  if(native() && !playStoreBuild() && readyToInstall && verifiedUpdateVersion===offeredVersion)window.CyberShieldAndroid.installVerifiedUpdate();
 });
 $('cs-update-open')?.addEventListener('click',()=>{
   if(!latestRelease)return;
@@ -316,5 +357,5 @@ if(native() && !playStoreBuild() && typeof window.CyberShieldAndroid.setUpdateAl
   }
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdates();});
-window.addEventListener('online',()=>checkUpdates());
+window.addEventListener('online',()=>checkUpdates(true));
 connectivity();checkUpdates();
