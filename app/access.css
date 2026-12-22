@@ -10,3 +10,8 @@
 #cs-simple-output[data-level=caution]{border-color:#fac267}
 #cs-simple-status:empty,#cs-ai-status:empty{display:none}
 #cs-simple :focus-visible,.cs-access-actions button:focus-visible{outline:3px solid #fada91;outline-offset:2px}
+html:not(:lang(en)) :is(button,label,summary,h1,h2,h3,.nav-btn,.topbar-label,.side-label,.risk-badge){
+ white-space:normal;overflow-wrap:anywhere;letter-spacing:normal;line-height:1.45;height:auto;text-transform:none
+}
+html:not(:lang(en)) :is(input,textarea,select){line-height:1.5}
+html[dir=rtl] :is(input[type=url],input[type=tel],#notice-code){direction:ltr}
