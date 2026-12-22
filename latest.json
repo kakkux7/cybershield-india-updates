@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "channel": "beta",
-  "latestVersion": "0.9.9",
-  "versionCode": 19,
+  "latestVersion": "0.9.10",
+  "versionCode": 20,
   "published": true,
-  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.9",
-  "releaseNotes": "Check or report suspicious messages, links and Indian mobile numbers with moderated community alerts. Includes Manglish scam warnings, offline practice, recovery steps and a family help draft.",
-  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.9/CyberShield-India-v0.9.9.apk",
-  "apkSha256": "e3b36c4bc32b70ad3209a2036616c17fe56462ad16845e8a004f6b7dd02e460e"
+  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.10",
+  "releaseNotes": "See warning scores and reasons for links, messages, QR links, screenshot text and call descriptions. Familiar addresses are identified separately from page safety. Scores measure warning signs, not fraud probabilities.",
+  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.10/CyberShield-India-v0.9.10.apk",
+  "apkSha256": "22861810ac991ed1fe93c21fdd5de060d4189b67a51f0cd94a64e2a7cc210e00"
 }
