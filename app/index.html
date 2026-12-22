@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./ui-refresh.css" /><link rel="stylesheet" href="./extras.css" />
   <title>CyberShield India · Beta</title>
   <link rel="stylesheet" href="./ai-companion.css" /><link rel="stylesheet" href="./easy-touch.css" /><link rel="stylesheet" href="./online.css" /><link rel="stylesheet" href="./device-security.css" /><link rel="stylesheet" href="./trust-insights.css" />
+<link rel="stylesheet" href="./community.css"/>
 </head>
 <body>
   <div class="app-shell">
@@ -26,10 +27,10 @@
         <button class="nav-btn" data-page="apps" type="button"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 11h6M10 17h4"/></svg></span><span class="nav-label">Apps</span><span class="nav-chevron" aria-hidden="true">›</span></button>
         <button class="nav-btn" data-page="guide" type="button"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 22 1.3-4.4 4.4 1.3L16.4 14l4.3-2-4.3-2 1.3-4.9L13.3 6 12 1.5 10.7 6 6.3 5.1 7.6 10l-4.3 2 4.3 2-1.3 4.9 4.4-1.3L12 22Z"/></svg></span><span class="nav-label">Guide</span><span class="nav-chevron" aria-hidden="true">›</span></button>
       </nav>
-      <div class="sidebar-bottom"><div class="privacy-card"><span class="privacy-dot"></span><strong>Private by design</strong><p>Local scans stay on your device. Online checks only send data when you consent.</p></div><div class="sidebar-footer">Version 0.9.8 · Evidence-led beta</div></div>
+      <div class="sidebar-bottom"><div class="privacy-card"><span class="privacy-dot"></span><strong>Private by design</strong><p>Local scans stay on your device. Online checks only send data when you consent.</p></div><div class="sidebar-footer">Version 0.9.9 · Evidence-led beta</div></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="mobile-brand"><span class="brand-mark">✦</span><b>CyberShield <span>India</span></b></div><span class="topbar-label">CYBER SAFETY PLATFORM</span><div class="right-info"><span class="online-indicator"></span> ON-DEVICE ANALYSIS <span class="beta-tag">BETA v0.9.8</span></div></header>
+      <header class="topbar"><div class="mobile-brand"><span class="brand-mark">✦</span><b>CyberShield <span>India</span></b></div><span class="topbar-label">CYBER SAFETY PLATFORM</span><div class="right-info"><span class="online-indicator"></span> ON-DEVICE ANALYSIS <span class="beta-tag">BETA v0.9.9</span></div></header>
       <div class="content">
         <section class="page" id="page-home">
           <div class="home-intro"><span class="home-intro-mark"><span class="pulse-dot"></span> YOUR DIGITAL SAFETY DESK</span><span class="home-intro-side">INDIA · PRIVATE BETA</span></div>
@@ -43,7 +44,32 @@
             </div>
             <div class="welcome-illustration" aria-hidden="true"><div class="halo halo-one"></div><div class="halo halo-two"></div><div class="halo halo-three"></div><div class="hero-shield"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="signal-chip signal-chip-top">SCAM AWARENESS</div><div class="signal-chip signal-chip-bottom"><span>●</span> ON-DEVICE</div></div>
           </div>
-          <div id="cs-ai-home" class="cs-ai-widget">
+          <section class="community-tools" aria-label="Community safety">
+ <details id="community-box"><summary>Community reports · Check or report a scam</summary>
+ <p>Check one item at a time. We match Indian mobile numbers, complete links or the same message with spacing normalised. Check the sender separately.</p>
+ <label>Item type<select id="community-kind"><option value="message">Message</option><option value="link">Website link</option><option value="phone">Indian mobile number</option></select></label>
+ <label>Item to check<textarea id="community-value" rows="3" maxlength="5000" autocomplete="off" spellcheck="false"></textarea></label>
+ <p>Remove private details and codes. The app sends a fingerprint instead of the original text or number. Predictable values can still be guessed. Checking does not file a report.</p>
+ <button class="btn btn-primary" type="button" id="community-check">Check community reports</button>
+ <details><summary>Submit a concern for review</summary>
+ <label>What happened?<select id="community-reason"><option value="codes">Asked for a secret code</option><option value="payment">Suspicious payment</option><option value="impersonation">Impersonation or threats</option><option value="job">Job or scholarship scam</option><option value="phishing">Fake login or website</option><option value="other">Other concern</option></select></label>
+ <p>Cases expire after 90 days. We store protected fingerprints of the item and network address with the category. Two network sources and admin approval are required for a warning. A match shows a count and case number. To dispute it, quote the case number to the developer.</p>
+ <label><input type="checkbox" id="community-consent"> I experienced this and agree to submit it for moderation.</label>
+ <button class="btn btn-primary" id="community-report" type="button">Submit community report</button></details>
+ <p id="community-status" role="status"></p>
+ <p>Lost money? Contact your bank and call 1930 immediately. Report at cybercrime.gov.in separately.</p>
+ </details>
+ <details><summary>Scam practice · Try three scenarios</summary>
+ <p id="community-question"></p><button type="button" class="btn" id="community-answer0"></button>
+ <button type="button" class="btn" id="community-answer1"></button>
+ <p role="status" id="community-feedback"></p><button type="button" class="btn" id="community-next" hidden>Next scenario</button></details>
+ <details><summary>Recovery steps and family help</summary>
+ <label>What happened?<select id="community-situation"><option value="money">Money left my account</option><option value="code">I shared a code or password</option><option value="link">I opened a link</option><option value="threat">Someone threatened me on a call</option></select></label>
+ <p role="status" id="community-guide"></p>
+ <p>Ask a trusted person to call you. The draft contains no scan data. Choose who receives it yourself.</p>
+ <button type="button" id="community-share" class="btn btn-primary">Prepare a help request</button><p id="community-draft" role="status"></p></details>
+</section>
+<div id="cs-ai-home" class="cs-ai-widget">
  <button type="button" class="cs-ai-toggle" id="cs-ai-toggle" aria-expanded="false" aria-controls="cs-ai-panel">✦ Ask CyberShield AI</button>
  <aside class="cs-ai-panel" id="cs-ai-panel" role="dialog" aria-label="CyberShield AI Companion" hidden>
   <div class="cs-ai-head"><strong>✦ CyberShield AI Companion</strong><button type="button" class="cs-ai-close" id="cs-ai-close" aria-label="Close AI Companion">×</button></div>
@@ -84,7 +110,7 @@
         </section>
         <section class="page hidden" id="page-links">
           <div class="eyebrow">TOOL 01 / LINK CHECKER</div><h1 class="page-title">Check before <em>you click.</em></h1><p class="page-sub">Paste a website address. We analyze its structure locally without visiting the website.</p>
-          <div class="scan-grid"><div class="panel"><div class="panel-heading"><div class="panel-icon">↗</div><div><h2>Website link analysis</h2><p>Local risk analysis + automatic online DNS evidence (no website visit)</p></div></div><form id="link-form"><label for="url-input">Suspicious URL</label><textarea id="url-input" rows="3" maxlength="2048" placeholder="https://example.com/verify-account" spellcheck="false" autocapitalize="off" autocomplete="off" required></textarea><div class="example-row"><span>Try an example:</span><button type="button" id="example-risky">Suspicious URL</button><button type="button" id="example-normal">Familiar site</button></div><button class="btn btn-primary full" type="submit">Analyze this link <span>↗</span></button></form><div class="small-print">🔒 Local content checks stay on your device. After clicking Analyze, CyberShield queries DNS for the domain only. Full-URL reputation checks require separate consent.</div><div id="cs-auto-dns" class="cyber-output" role="status" aria-live="polite" hidden></div><div id="cs-link-evidence" class="cs-evidence" role="status" aria-live="polite" hidden></div></div><div class="panel result-panel" aria-live="polite" id="link-result"><div class="empty-state"><div class="empty-glyph">◎</div><h3>Your scan report appears here</h3><p>Enter a URL and run a check to see an explainable result.</p></div></div></div>
+          <div class="scan-grid"><div class="panel"><div class="panel-heading"><div class="panel-icon">↗</div><div><h2>Website link analysis</h2><p>Local risk analysis + automatic online DNS evidence (no website visit)</p></div></div><form id="link-form"><label for="url-input">Suspicious URL</label><textarea id="url-input" rows="3" maxlength="2048" placeholder="https://example.com/verify-account" spellcheck="false" autocapitalize="off" autocomplete="off" required></textarea><div class="example-row"><span>Try an example:</span><button type="button" id="example-risky">Suspicious URL</button><button type="button" id="example-normal">Familiar site</button></div><button class="btn btn-primary full" type="submit">Analyze this link <span>↗</span></button></form><button type="button" class="btn" data-community="link" data-source="url-input">Check or report this link</button><div class="small-print">🔒 Local content checks stay on your device. After clicking Analyze, CyberShield queries DNS for the domain only. Full-URL reputation checks require separate consent.</div><div id="cs-auto-dns" class="cyber-output" role="status" aria-live="polite" hidden></div><div id="cs-link-evidence" class="cs-evidence" role="status" aria-live="polite" hidden></div></div><div class="panel result-panel" aria-live="polite" id="link-result"><div class="empty-state"><div class="empty-glyph">◎</div><h3>Your scan report appears here</h3><p>Enter a URL and run a check to see an explainable result.</p></div></div></div>
 
           <div class="cyber-tools">
             <div class="cyber-tool cyber-tool--wide">
@@ -107,7 +133,7 @@
             <div class="cyber-tool">
               <h3>☎ Suspicious phone number checker</h3>
               <p>Check a number's format and learn what to verify. Numbering-plan format and region hints; optional provider-assisted carrier details. These signals cannot prove who is calling or whether they are fraudulent.</p>
-              <form id="phone-form"><input type="tel" id="phone-input" placeholder="+91 9876543210" aria-label="Phone number" required maxlength="40"/><button class="btn btn-primary" type="submit">Review number</button></form>
+              <form id="phone-form"><input type="tel" id="phone-input" placeholder="+91 9876543210" aria-label="Phone number" required maxlength="40"/><button class="btn btn-primary" type="submit">Review number</button></form><button type="button" class="btn" data-community="phone" data-source="phone-input">Check or report this phone</button>
               <div class="cyber-output" id="phone-result" hidden aria-live="polite"></div><div id="cs-phone-evidence" class="cs-evidence" hidden aria-live="polite"></div><label class="cyber-mini"><input id="number-consent" type="checkbox" /> I consent to checking available number metadata. A configured online provider may receive this number; no contacts are read.</label>
               <button class="btn btn-secondary" id="number-online" type="button">Check number details online</button>
               <button class="btn btn-secondary" id="cs-caller-lookup" type="button">Search caller in Truecaller manually</button>
@@ -127,7 +153,7 @@
         </section>
         <section class="page hidden" id="page-messages">
           <div class="eyebrow">TOOL 02 / MESSAGE CHECKER</div><h1 class="page-title">Questionable message?<br/><em>Check the signals.</em></h1><p class="page-sub">Paste suspicious messages in English, Hindi or Malayalam. This beta uses a small rule set, not an AI language model.</p>
-          <div class="scan-grid"><div class="panel"><div class="panel-heading"><div class="panel-icon violet-ico">▤</div><div><h2>Scam language analysis</h2><p>Detects several common tactics</p></div></div><form id="message-form"><label for="message-input">Message text</label><textarea id="message-input" class="message-textarea" rows="8" maxlength="5000" placeholder="Example: Urgent! Your bank account will be blocked. Click this link and share your OTP to complete KYC..." required></textarea><div class="example-row"><span>Try an example:</span><button type="button" id="example-message">Fake bank alert</button></div><button class="btn btn-primary full" type="submit">Analyze message <span>↗</span></button></form><div class="small-print">🔒 Text stays on your device.</div></div><div class="panel result-panel" id="message-result" aria-live="polite"><div class="empty-state"><div class="empty-glyph">▤</div><h3>Your message report appears here</h3><p>Paste a suspicious message to reveal detected scam tactics.</p></div></div></div><div id="cs-message-evidence-inline" class="cs-evidence" hidden aria-live="polite"></div>
+          <div class="scan-grid"><div class="panel"><div class="panel-heading"><div class="panel-icon violet-ico">▤</div><div><h2>Scam language analysis</h2><p>Detects several common tactics</p></div></div><form id="message-form"><label for="message-input">Message text</label><textarea id="message-input" class="message-textarea" rows="8" maxlength="5000" placeholder="Example: Urgent! Your bank account will be blocked. Click this link and share your OTP to complete KYC..." required></textarea><div class="example-row"><span>Try an example:</span><button type="button" id="example-message">Fake bank alert</button></div><button class="btn btn-primary full" type="submit">Analyze message <span>↗</span></button></form><button type="button" class="btn" data-community="message" data-source="message-input">Check or report this message</button><div class="small-print">🔒 Text stays on your device.</div></div><div class="panel result-panel" id="message-result" aria-live="polite"><div class="empty-state"><div class="empty-glyph">▤</div><h3>Your message report appears here</h3><p>Paste a suspicious message to reveal detected scam tactics.</p></div></div></div><div id="cs-message-evidence-inline" class="cs-evidence" hidden aria-live="polite"></div>
 
           <div class="cyber-tools"><div class="cyber-tool cyber-tool--wide">
           <h3>▧ Screenshot scam checker</h3><p>Android: choose an image and on-device text recognition will find readable words for scam analysis. English/Latin script works best. The web demo currently requires pasting the text manually.</p>
@@ -204,7 +230,7 @@
               <div id="report-result" class="cyber-output" hidden aria-live="polite"></div></div>
             
             <div class="cyber-tool cyber-tool--wide" id="updates-panel">
-              <h3>↻ App updates & online connection <span id="update-count-badge" class="cs-ver-pill">v0.9.8</span></h3>
+              <h3>↻ App updates & online connection <span id="update-count-badge" class="cs-ver-pill">v0.9.9</span></h3>
               <p>Updates are checked whenever this app opens (and when you press Check). A verified, published update feed is required. Install from the official release page only; never from a message or random APK link.</p>
               <div class="cs-online-status"><span id="cs-connectivity-light" aria-hidden="true">●</span><span id="cs-connectivity-message">Checking server availability…</span></div>
               <button id="cs-refresh-status" class="btn btn-secondary" type="button">Check internet features</button>
@@ -213,7 +239,7 @@
               <p class="cyber-mini">Android requires your explicit approval to allow CyberShield to request an official signed APK installation. This permission cannot be enabled automatically; approve it only when you trust the app and release source.</p>
               <button id="cs-update-alerts" class="btn btn-secondary" type="button" hidden>Enable daily update reminders</button>
               <span id="cs-update-alert-state" class="cyber-mini"></span>
-              <div id="cs-update-details" class="cyber-output" role="status" aria-live="polite">Installed beta: v0.9.8. Update status not checked yet.</div>
+              <div id="cs-update-details" class="cyber-output" role="status" aria-live="polite">Installed beta: v0.9.9. Update status not checked yet.</div>
               <button id="cs-update-download" class="btn btn-primary" type="button" hidden>Download update in CyberShield</button>
               <button id="cs-update-install" class="btn btn-primary" type="button" hidden>Install downloaded update</button>
               <div id="cs-update-install-status" class="cyber-output" role="status" aria-live="polite" hidden></div>
@@ -261,5 +287,6 @@
     </aside>
   </div>
   <script type="module" src="./ai-companion.mjs"></script><script type="module" src="./app.mjs"></script><script type="module" src="./extras.mjs"></script><script type="module" src="./easy-touch.mjs"></script><script type="module" src="./online.mjs"></script><script type="module" src="./device-security.mjs"></script><script type="module" src="./trust-insights.mjs"></script><script type="module" src="./remote-config.mjs"></script>
+<script type="module" src="./community.mjs"></script>
 </body>
 </html>

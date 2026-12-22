@@ -7,7 +7,7 @@ import { companionAdvice } from './intelligence.mjs';
 const $ = id => document.getElementById(id);
 const put=(id,message)=>{const e=$(id);if(e){e.hidden=false;e.textContent=String(message);}};
 const native=()=>typeof window.CyberShieldAndroid?.onlineRequest==='function';
-const APP_VERSION='0.9.8';
+const APP_VERSION='0.9.9';
 let latestRelease='',lastQRUrl='',counter=0;
 const pending=new Map();
 let status={reputationConfigured:false,phoneConfigured:false,remoteAIConfigured:false};
@@ -104,7 +104,7 @@ async function call(kind,payload={}){
   const hostedOnGithub=typeof location!=='undefined' && location.hostname==='kakkux7.github.io'
     && location.pathname.startsWith('/cybershield-india-updates/app/');
   const apiBase=hostedOnGithub?'https://cybershield-india-beta.onrender.com':'';
-  const endpoint={status:'/api/status',updates:'/api/updates',reputation:'/api/reputation',phone:'/api/phone-lookup',companion:'/api/companion',fileHash:'/api/file-reputation',domain:'/api/domain-details'}[kind];
+  const endpoint={communityCheck:'/api/community/check',communityReport:'/api/community/report',status:'/api/status',updates:'/api/updates',reputation:'/api/reputation',phone:'/api/phone-lookup',companion:'/api/companion',fileHash:'/api/file-reputation',domain:'/api/domain-details'}[kind];
   if(!endpoint)throw Error('Unsupported online request');
   try{
     const res=await fetch(apiBase+endpoint,{method:['status','updates'].includes(kind)?'GET':'POST',
@@ -216,8 +216,8 @@ function installedVersion(){
   catch{return APP_VERSION;}
 }
 function installedVersionCode(){
-  try{return native() && window.CyberShieldAndroid.appVersionCode ? Number(window.CyberShieldAndroid.appVersionCode()) : 18;}
-  catch{return 18;}
+  try{return native() && window.CyberShieldAndroid.appVersionCode ? Number(window.CyberShieldAndroid.appVersionCode()) : 19;}
+  catch{return 19;}
 }
 let lastUpdateCheck=0,checkSequence=0;
 let offeredVersion='';

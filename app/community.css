@@ -1,0 +1,11 @@
+.community-tools{margin:18px 0;display:grid;gap:8px;min-width:0}
+.community-tools details{background:#0c2030;color:#edf8ff;padding:16px;border:1px solid #29485b;border-radius:15px;scroll-margin-top:85px}
+.community-tools details details{margin-top:16px;background:#102939}
+.community-tools summary{cursor:pointer;color:#7bf6cf;font-weight:700;line-height:1.5}
+.community-tools p,.community-tools label{line-height:1.55;display:block;margin:14px 0;overflow-wrap:anywhere}
+.community-tools select,.community-tools textarea{display:block;max-width:100%;width:100%;border-radius:10px;background:#081722;color:white;padding:12px;border:1px solid #54758a;margin-top:6px;font:inherit}
+.community-tools input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.community-tools .btn,.btn[data-community]{margin:6px 4px 6px 0;white-space:normal;min-height:44px;height:auto;max-width:100%}
+.community-tools .btn:not(.btn-primary),.btn[data-community]{background:#17374a;color:#d5f6ff}
+.community-tools [hidden]{display:none!important}
+.community-tools [role=status]:not(:empty){border-left:3px solid #ffca89;padding:10px;color:#ffdbac}

@@ -82,7 +82,48 @@ export function analyzeLink(input) {
   return result('link', score, findings, host);
 }
 
+// Tiny nearest-neighbour model for local suggestions only. These are synthetic
+// examples, not reports. A similarity score is never a probability of fraud.
+const examples=[
+  ['police', 'police aanu phone cut cheyyaruthu'],
+  ['police', 'cbi case undu video callil nilkkanam'],
+  ['police', 'arrest warrant do not disconnect the video call'],
+  ['police', 'പോലീസ് ആണ് ഫോൺ വെക്കരുത്'],
+  ['fee', 'joli kittan registration fees adakkanam'],
+  ['fee', 'job kittan aadyam deposit venam'],
+  ['fee', 'pay registration amount to confirm interview'],
+  ['fee', 'ജോലി കിട്ടാൻ ഫീസ് അടയ്ക്കണം'],
+  ['code','mobile il kittiya number paranju tharu'],
+  ['code','phonil vannathu onnu paranju tharamo'],
+  ['code','read the verification digits back to me'],
+  ['ordinary','your interview is confirmed'],
+  ['ordinary','please call me on my mobile'],
+  ['ordinary','never share your verification code']
+];
+const words=s=>new Set(s.toLowerCase().normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu)||[]);
+const vectors=examples.map(([topic,text])=>[topic,words(text)]);
+export function similarScenario(text){
+  const query=words(text);
+  let best=0,topic='';
+  for(const [label,vector] of vectors){
+    const hits=[...vector].filter(word=>query.has(word)).length;
+    if(hits<3)continue;
+    const similarity=hits/Math.sqrt(vector.size*query.size);
+    if(similarity>best){best=similarity;topic=label;}
+  }
+  if(best<0.72)return;
+  return {
+    police:'Possible impersonation. End the call and check with the police independently.',
+    fee:'Possible advance fee request. Verify the employer independently before paying.',
+    code:'Someone may be asking for a login code. Never read out private codes.'
+  }[topic];
+}
+
 const MESSAGE_RULES = [
+  {regex:/\b(?:send|tell|give|read|share|forward)\b.{0,40}\b(?:six|four|4|6)[ -]?digits?\b|(?:aaru|6|naalu|4)\s*digit.{0,30}(?:paray|ayakk|thar|tharu)|(?:vanna|vannathaya)\s*code\s*(?:paray|ayakk|thar)/i,weight:35,heading:'Possible request for a login code',detail:'Keep verification digits private, even when someone avoids the word OTP.'},
+  {regex:/(?:police|cbi|customs|പോലീസ്).{0,65}(?:video call|cut cheyy|paisa|panam|arrest|പണം)|video call.{0,20}(?:cut cheyyaruth|disconnect cheyyaruth)/i,weight:38,heading:'Possible digital arrest pressure',detail:'End the call. Verify any claim independently with the police. Do not transfer money.'},
+  {regex:/(?:paisa|panam|cash|പണം).{0,20}(?:ayakk|ayach|transfer cheyy|അയക്ക)|(?:upi|qr).{0,22}(?:scan cheyy|adikk)/i,weight:26,heading:'Payment request in Malayalam or Manglish',detail:'Confirm the request independently before paying.'},
+  {regex:/\b(?:ippo(?:l|zh)?\s*(?:than[n]?e)?|vegam|pett[eai]nn[u]?|udane)\b/i,weight:13,heading:'Pressure to act quickly',detail:'Take a moment to verify the request.'},
   { regex: /\b(?:otp|one.time.password|pin|cvv|password|passcode)\b|ഒടിപി|पासवर्ड|ओटीपी/i, weight: 35, heading: 'Request involving secret codes', detail: 'Never disclose OTP, UPI PIN, CVV or passwords to anyone.' },
   { regex: /digital\s*arrest|police\s*(?:case|custody|notice)|cbi\s*officer|ഡിജിറ്റൽ അറസ്റ്റ്|डिजिटल अरेस्ट/i, weight: 38, heading: 'Authority impersonation', detail: 'Digital arrest threats are a widely used intimidation tactic. Verify through official channels.' },
   { regex: /(?:account|bank|sim|kyc).{0,45}(?:block|suspend|expire|deactivat|freeze)|(?:block|suspend|expire).{0,45}(?:account|bank|sim)|അക്കൗണ്ട്.*(?:ബ്ലോക്ക്|സസ്പെൻഡ്)|खाता.*(?:बंद|ब्लॉक)/i, weight: 25, heading: 'Account shutdown pressure', detail: 'Scammers often threaten account suspension to force quick action.' },
@@ -96,7 +137,13 @@ export function analyzeMessage(input) {
   if (typeof input !== 'string' || !input.trim()) throw new Error('Paste a message to analyze.');
   const text = input.trim().slice(0, 5000);
   const findings = [];
-  for (const rule of MESSAGE_RULES) if (rule.regex.test(text)) add(findings, rule.weight, rule.heading, rule.detail);
+  // Only suppress an entire, narrowly recognised advice sentence.
+  const adviceOnly=/^(?:never|do not|don't) share (?:your |an )?(?:otp|pin|password)(?: with anyone)?[.!]?$/i.test(text);
+  for (const rule of MESSAGE_RULES) if (!adviceOnly && rule.regex.test(text)) add(findings, rule.weight, rule.heading, rule.detail);
+  if(!adviceOnly && !findings.length){
+    const suggestion=similarScenario(text);
+    if(suggestion)add(findings,20,'Similar to an offline practice example',suggestion);
+  }
   const extracted = extractURL(text);
   if (extracted) {
     add(findings, 10, 'Message contains a website link', 'Check the link separately before following it.');
