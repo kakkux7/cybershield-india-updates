@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "channel": "beta",
-  "latestVersion": "0.9.10",
-  "versionCode": 20,
+  "latestVersion": "0.9.11",
+  "versionCode": 21,
   "published": true,
-  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.10",
-  "releaseNotes": "See warning scores and reasons for links, messages, QR links, screenshot text and call descriptions. Familiar addresses are identified separately from page safety. Scores measure warning signs, not fraud probabilities.",
-  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.10/CyberShield-India-v0.9.10.apk",
-  "apkSha256": "22861810ac991ed1fe93c21fdd5de060d4189b67a51f0cd94a64e2a7cc210e00"
+  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.11",
+  "releaseNotes": "Quick checks and warning summaries in 22 Indian languages plus English. Optional dictation and spoken guidance depend on device support. Speech services may process audio online. Advanced tools remain in English. Beta translations are still under review.",
+  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.11/CyberShield-India-v0.9.11.apk",
+  "apkSha256": "1d3e223629dd459961d684407a1f4c87c06c89e5ce36af88b7aca24f7a4b1158"
 }
