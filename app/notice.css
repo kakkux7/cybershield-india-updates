@@ -1,0 +1,10 @@
+#notice-box{margin:12px 0 18px;padding:16px 18px;border-radius:16px;background:#102738;color:#ecf6ff;border:1px solid #34556a;font:500 16px/1.55 system-ui}
+#notice-box summary{cursor:pointer;color:#90f5d1;font-weight:700}
+#notice-box label{display:block;font-size:15px;margin:12px 0;color:inherit;text-transform:none;letter-spacing:normal}
+#notice-box input{display:block;max-width:100%;width:100%;padding:12px;color:#fff;background:#0a1925;border:1px solid #55778d;border-radius:10px;font:inherit}
+#notice-box button{margin:6px 6px 6px 0}
+#notice-box [hidden]{display:none!important}
+#notice-result,#notice-selected{white-space:pre-line;overflow-wrap:anywhere}
+#notice-result:not(:empty){margin-top:12px;padding:12px;border-left:4px solid #edc67e;background:#081924}
+#notice-result[data-state=match]{border-color:#64eabd}
+#notice-result:is([data-state=different],[data-state=withdrawn]){border-color:#fe987e}
