@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "channel": "beta",
-  "latestVersion": "0.9.12",
-  "versionCode": 22,
+  "latestVersion": "0.9.13",
+  "versionCode": 23,
   "published": true,
-  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.12",
-  "releaseNotes": "Check a notice code and compare the original PDF or image on your device. The pilot shows whether the file matches an owner-registered copy and flags expired or withdrawn notices.",
-  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.12/CyberShield-India-v0.9.12.apk",
-  "apkSha256": "da4411c8faf4ad44b33cc97887f1f237313d0e8dc0fbc61858c12f1b20ccd4b1"
+  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.13",
+  "releaseNotes": "Expanded Malayalam menus and warnings, regional navigation and cached translations. Some text may still appear in English.",
+  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.13/CyberShield-India-v0.9.13.apk",
+  "apkSha256": "21fe34f34048c392f432c11ed1532fd448732023956e689d22fc3202447a3dd2"
 }
