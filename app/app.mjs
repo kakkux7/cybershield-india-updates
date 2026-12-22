@@ -1,4 +1,5 @@
 import { analyzeLink, analyzeMessage, extractURL } from './detector.mjs';
+import { scorePanel } from './score.mjs';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 let stats = { links: 0, messages: 0 };
@@ -36,15 +37,15 @@ function renderResult(container, report) {
   const header = make('div','result-heading');
   const titleWrap = make('div');
   titleWrap.append(make('h3',null,'Analysis complete'), make('div','result-caption',report.subject));
-  const badge = make('span', `risk-badge ${report.level}`, report.level === 'high' ? 'HIGH RISK' : report.level === 'caution' ? 'CAUTION' : 'UNVERIFIED');
+  const badge = make('span', `risk-badge ${report.level}`, report.level === 'high' ? 'HIGH RISK' : report.level === 'caution' ? 'CAUTION' : report.score ? 'MINOR SIGNS' : 'NO SIGNS');
   header.append(titleWrap,badge);
   const summary = make('div','risk-summary',report.summary);
   const list = make('ul','findings-list');
   report.findings.forEach(item => {
-    const li = make('li'); li.append(make('strong',null,item.heading),make('p',null,item.detail)); list.append(li);
+    const li = make('li'); li.append(make('strong',null,item.heading+(item.weight?' (+'+item.weight+')':'')),make('p',null,item.detail)); list.append(li);
   });
   const footnote = make('div','result-footnote','Offline pattern analysis only · No threat-intelligence lookup · Never assume a low-risk score means a link or message is safe.');
-  container.append(header, summary, list, footnote);
+  container.append(header, scorePanel(report), summary, list, footnote);
 }
 function runLink() {
   const target = $('#link-result');
@@ -64,9 +65,9 @@ function runMessage() {
 }
 $('#link-form').addEventListener('submit', e=>{e.preventDefault(); runLink();});
 $('#message-form').addEventListener('submit', e=>{e.preventDefault(); runMessage();});
-$('#example-risky').addEventListener('click',()=>{$('#url-input').value='http://sbi-kyc-update.example/verify-login';runLink();});
-$('#example-normal').addEventListener('click',()=>{$('#url-input').value='https://www.rbi.org.in/';runLink();});
-$('#example-message').addEventListener('click',()=>{$('#message-input').value='URGENT: Your bank account will be blocked. Click https://sbi-kyc-update.example/verify-login and share your OTP immediately!';runMessage();});
+$('#example-risky').addEventListener('click',()=>{$('#url-input').value='http://sbi-kyc-update.example/verify-login';$('#link-form').requestSubmit();});
+$('#example-normal').addEventListener('click',()=>{$('#url-input').value='https://www.rbi.org.in/';$('#link-form').requestSubmit();});
+$('#example-message').addEventListener('click',()=>{$('#message-input').value='URGENT: Your bank account will be blocked. Click https://sbi-kyc-update.example/verify-login and share your OTP immediately!';$('#message-form').requestSubmit();});
 
 /* Invoked by the Android shell only after it receives an explicit OS share action. */
 window.CyberShieldReceiveShared = function(sharedText) {
@@ -74,8 +75,8 @@ window.CyberShieldReceiveShared = function(sharedText) {
   const trimmed = sharedText.slice(0,5000).trim();
   if (!trimmed) return;
   const candidate = extractURL(trimmed);
-  if (candidate && trimmed === candidate) { $('#url-input').value = candidate; navigate('links'); runLink(); }
-  else { $('#message-input').value = trimmed; navigate('messages'); runMessage(); }
+  if (candidate && trimmed === candidate) { $('#url-input').dispatchEvent(new Event('input')); $('#url-input').value = candidate; navigate('links'); runLink(); }
+  else { $('#message-input').dispatchEvent(new Event('input')); $('#message-input').value = trimmed; navigate('messages'); runMessage(); }
 };
 
 /* Online hosting can install as a PWA. Android embedded assets do not need SW. */

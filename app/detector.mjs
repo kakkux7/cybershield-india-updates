@@ -3,6 +3,8 @@
  */
 
 const BRAND_DOMAINS = [
+  { re: /(?:^|[.-])rbi(?:[.-]|$)/i, domains: ['rbi.org.in'], name: 'Reserve Bank of India' },
+  { re: /(?:^|[.-])cybercrime(?:[.-]|$)/i, domains: ['cybercrime.gov.in'], name: 'National Cyber Crime Reporting Portal' },
   { re: /(?:^|[.-])sbi(?:[.-]|$)|statebank/i, domains: ['sbi.co.in','onlinesbi.sbi','bank.sbi','sbi'] , name: 'SBI' },
   { re: /(?:^|[.-])hdfc(?:[.-]|$)/i, domains: ['hdfcbank.com'], name: 'HDFC Bank' },
   { re: /(?:^|[.-])icici(?:[.-]|$)/i, domains: ['icicibank.com'], name: 'ICICI Bank' },
@@ -18,12 +20,17 @@ const UNUSUAL_TLDS = new Set(['zip','mov','click','top','xyz','icu','rest','cam'
 const EXECUTABLE_EXT = /\.(?:apk|exe|scr|bat|cmd|msi|jar|ps1|vbs)(?:$|[?#])/i;
 const URL_PATTERN = /https?:\/\/[^\s<>"'`]+|\b(?:www\.)?[a-z0-9][a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s<>"'`]*)?/i;
 
+export function warningTitle(report){
+  if(report.level==='high')return 'High risk';
+  if(report.level==='caution')return 'Use caution';
+  return report.score?'Minor warning signs':'No warning signs found';
+}
 function add(findings, weight, heading, detail) { findings.push({ weight, heading, detail }); }
 function result(type, score, findings, subject) {
   const capped = Math.min(100, score);
   const level = capped >= 55 ? 'high' : capped >= 18 ? 'caution' : 'unknown';
   return { type, level, score: capped, subject, findings,
-    label: level === 'high' ? 'High risk indicators' : level === 'caution' ? 'Use caution' : 'No major warning signs found',
+    label: warningTitle({level,score:capped}),
     summary: level === 'high' ? 'Avoid opening or sharing sensitive information until independently verified.' :
       level === 'caution' ? 'Some signals deserve a closer check. Verify through official channels.' :
       'This basic offline check found no major indicators. It cannot confirm that this is safe.' };
@@ -77,9 +84,23 @@ export function analyzeLink(input) {
     }
   }
   if (/%(?:25|2f|40|5c)/i.test(candidate)) add(findings, 12, 'Encoded address characters', 'Some URL encoding can make a destination harder to read.');
+  const external = [...url.searchParams].some(([key,value])=>{
+    if(!/^(next|url|u|redirect|redirect_url|redirect_uri|return|return_url|continue|target|dest|destination|callback)$/i.test(key))return false;
+    try{return new URL(value,url).origin!==url.origin;}catch{return true;}
+  });
+  if(external)add(findings,35,'Possible redirect','This address may send you to a different site. Check the final destination independently.');
+  if([...url.searchParams.keys()].some(k=>/(?:^|_)(token|otp|password|passwd|secret|key|session|auth|code)(?:_|$)/i.test(k)))
+    add(findings,18,'Private information possible','This link may contain a personal code. Do not forward it.');
   const score = findings.reduce((sum, item) => sum + item.weight, 0);
   if (!findings.length) add(findings, 0, 'No obvious structural warnings', 'No major indicators were spotted by this offline ruleset. New phishing sites can still look normal.');
-  return result('link', score, findings, host);
+  const report = result('link', score, findings, host);
+  // Match only listed hosts and www variants. Never suppress warning points.
+  const exact = d => d.includes('.') && (host===d || host==='www.'+d);
+  const known = BRAND_DOMAINS.find(b=>b.domains.some(exact))?.name ||
+    (exact('google.com')?'Google':null);
+  if(known && url.protocol==='https:' && !url.port && !url.username && !url.password)
+    report.knownHost=known;
+  return report;
 }
 
 // Tiny nearest-neighbour model for local suggestions only. These are synthetic

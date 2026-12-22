@@ -7,7 +7,7 @@ import { companionAdvice } from './intelligence.mjs';
 const $ = id => document.getElementById(id);
 const put=(id,message)=>{const e=$(id);if(e){e.hidden=false;e.textContent=String(message);}};
 const native=()=>typeof window.CyberShieldAndroid?.onlineRequest==='function';
-const APP_VERSION='0.9.9';
+const APP_VERSION='0.9.10';
 let latestRelease='',lastQRUrl='',counter=0;
 const pending=new Map();
 let status={reputationConfigured:false,phoneConfigured:false,remoteAIConfigured:false};
@@ -146,7 +146,7 @@ ${dns.detail||''}
 Verified malicious-link list: ${data.providerChecked?'Checked; no known threat match':'NOT CHECKED'}.
 ${data.providerWarning||''}
 
-SAFETY: UNVERIFIED. A resolving domain or missing blocklist match is not proof of safety. We did not open the website, scan its code, or test downloads.`;
+A database check cannot guarantee safety. We did not open the website, scan its code, or test downloads.`;
 }
 async function lookupLink(url=null,resultId='live-result'){
   const entered=String(url||$('url-input')?.value||'').trim();
@@ -154,19 +154,36 @@ async function lookupLink(url=null,resultId='live-result'){
   const consent=resultId==='qr-online-result'?'qr-online-consent':'live-opt-in';
   if(!$(consent)?.checked){put(resultId,'Please accept the optional online lookup consent. Automatic hostname-only DNS evidence is shown separately after a scan.');return;}
   put(resultId,'Checking available online evidence without opening the website…');
-  try{put(resultId,formatLinkReport(await call('reputation',{url:normalizedURL(entered).url})));}
-  catch(e){put(resultId,'Could not obtain online evidence: '+e.message+'. Link remains UNVERIFIED.');}
+  const current=scanId;
+  const relevant=()=>resultId==='qr-online-result'?lastQRUrl===entered:current===scanId;
+  try{
+    const data=await call('reputation',{url:normalizedURL(entered).url});
+    if(relevant())put(resultId,formatLinkReport(data));
+  }
+  catch(e){if(relevant())put(resultId,'Could not obtain online evidence: '+e.message+'. Online check incomplete. Use caution.');}
 }
+let scanId=0;
+function resetLinkEvidence(){
+  scanId++;
+  for(const id of ['live-result','cs-auto-dns','cs-domain-report','cs-link-evidence']){
+    const panel=$(id);
+    if(panel){panel.hidden=true;panel.replaceChildren();}
+  }
+}
+$('url-input')?.addEventListener('input',()=>{resetLinkEvidence();$('link-result')?.replaceChildren();});
 async function automaticDomainCheck(){
+  resetLinkEvidence();
+  const current=scanId;
   const v=$('url-input')?.value?.trim();if(!v)return;
   put('cs-auto-dns','Checking domain DNS online (host name only; never opening the website)…');
   try{
     const domain=normalizedURL(v).host;
     const dns=await dnsEvidence('https://'+domain+'/');
-    put('cs-auto-dns',`Domain: ${domain}\n${dns.detail}\nNo malicious-link database was checked. Safety is UNKNOWN.`);
-  }catch(e){put('cs-auto-dns',e.message);}
+    if(current===scanId)put('cs-auto-dns',`Domain: ${domain}\n${dns.detail}\nDNS checks the address only. Use the optional threat check below for known scams.`);
+  }catch(e){if(current===scanId)put('cs-auto-dns',e.message);}
 }
 async function domainRegistration(){
+  const current=scanId;
   const source=$('url-input')?.value?.trim();
   if(!source){put('cs-domain-report','Paste a link first.');return;}
   if(!$('cs-domain-consent')?.checked){put('cs-domain-report','Choose the public registration lookup checkbox first. Only the domain is sent; no website is opened.');return;}
@@ -175,8 +192,8 @@ async function domainRegistration(){
     const {host}=normalizedURL(source);
     const result=await call('domain',{url:'https://'+host+'/'});
     const who=result.checked?`Registrar: ${result.registrar||'Not publicly listed'}\nRegistered: ${result.created||'Unknown'}\nExpires: ${result.expires||'Unknown'}`:'Registrar and registration dates could not be verified.';
-    put('cs-domain-report',`Actual host: ${host}\nRegistered domain: ${result.registeredDomain||host}\n${who}\n${result.note||'Public records do not establish trust.'}\nSAFETY: UNVERIFIED. We did not open this site.`);
-  }catch(e){put('cs-domain-report','Public domain record unavailable: '+e.message+'. Website safety remains unknown.');}
+    if(current===scanId)put('cs-domain-report',`Actual host: ${host}\nRegistered domain: ${result.registeredDomain||host}\n${who}\n${result.note||'Public records do not establish trust.'}\nRegistration details alone cannot confirm safety.`);
+  }catch(e){if(current===scanId)put('cs-domain-report','Public domain record unavailable: '+e.message+'. Website safety remains unknown.');}
 }
 $('cs-domain-button')?.addEventListener('click',domainRegistration);
 async function phoneLookup(){
@@ -216,8 +233,8 @@ function installedVersion(){
   catch{return APP_VERSION;}
 }
 function installedVersionCode(){
-  try{return native() && window.CyberShieldAndroid.appVersionCode ? Number(window.CyberShieldAndroid.appVersionCode()) : 19;}
-  catch{return 19;}
+  try{return native() && window.CyberShieldAndroid.appVersionCode ? Number(window.CyberShieldAndroid.appVersionCode()) : 20;}
+  catch{return 20;}
 }
 let lastUpdateCheck=0,checkSequence=0;
 let offeredVersion='';

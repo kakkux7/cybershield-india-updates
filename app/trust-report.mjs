@@ -1,5 +1,5 @@
 /** Evidence-based explanations. No claims of complete malware, website or caller verification. */
-import { analyzeLink, analyzeMessage, extractURL } from './detector.mjs';
+import { warningTitle, analyzeLink, analyzeMessage, extractURL } from './detector.mjs';
 import { analyzePhone, analyzeQRPayload } from './intelligence.mjs';
 
 const SUBSUFFIXES = new Set(['co.in','gov.in','ac.in','org.in','net.in','edu.in','nic.in','com.au','net.au','org.au','co.uk','org.uk','ac.uk','co.jp','com.br']);
@@ -49,8 +49,8 @@ export function linkEvidence(raw) {
     }catch {warnings.push(`The ${key} parameter includes an unreadable redirect value.`);}
   }
   return {kind:'link',subject:d.host,registeredDomain:d.registered,
-    verdict:local.level==='high'?'Strong scam warning signs':local.level==='caution'?'Use caution':'Safety NOT verified',
-    why:local.summary, warnings:[...local.findings.filter(f=>f.weight>0).map(f=>f.heading+': '+f.detail),...warnings].slice(0,15),
+    verdict:warningTitle(local),
+    why:local.knownHost?local.knownHost+" address matched. "+local.summary:local.summary, warnings:[...local.findings.filter(f=>f.weight>0).map(f=>f.heading+': '+f.detail),...warnings].slice(0,15),
     checks, next:'If the link asks for a password, payment or OTP, open the official app or type the known website address yourself.',
     limitation:'This is not live website code analysis, antivirus detection, or a guarantee that this link is safe.'};
 }
@@ -64,7 +64,7 @@ export function messageEvidence(raw) {
     try {const d=domainSummary(first);destination=`Link points to ${d.host} (approximate registered domain ${d.registered}). Check it separately before opening.`;}
     catch {destination='The message contains a link-shaped string that could not be verified.';}
   }
-  return {kind:'message',verdict:m.level==='high'?'Strong scam warning signs':m.level==='caution'?'Use caution':'Safety NOT verified',
+  return {kind:'message',verdict:warningTitle(m),
     why:m.summary,warnings:warnings.slice(0,15),checks:[
       {name:'Social-engineering language',state:'checked',note:'Locally matched warning-sign phrases'},
       {name:'Embedded website',state:first?'checked':'not-found',note:destination},

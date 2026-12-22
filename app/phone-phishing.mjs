@@ -21,17 +21,20 @@ export function assessPhonePhishing(number,context=''){
     {heading:'Link or download prompt',re:/https?:\/\/\S+|\b(?:click (?:this |the )?link|open (?:this |the )?link|download (?:this |the )?file)\b/i,high:false,
      detail:'Do not follow an unknown caller’s link. Check it separately and visit the official address yourself.'},
   ];
-  const findings=text?cues.filter(c=>c.re.test(text)):[];
-  const serious=findings.some(x=>x.high);
+  const advice=/^(?:never|do not|don't) share (?:your |an )?(?:otp|pin|password)(?: with anyone)?[.!]?$/i.test(text);
+  const findings=text&&!advice?cues.filter(c=>c.re.test(text)):[];
+  const score=text?Math.min(100,findings.reduce((sum,f)=>sum+(f.high?55:20),0)):null;
+  const serious=score>=55;
   return {
+    score, type:'call',
     level:serious?'high':findings.length?'caution':'unknown',
-    label:serious?'High-risk communication signals':findings.length?'Suspicious communication clues':'Caller not verified',
+    label:serious?'High-risk communication signals':findings.length?'Suspicious communication clues':text?'No warning signs found':'Add what the caller asked for',
     subject:'••••'+digits.slice(-4),
     summary:!text?'Number digits alone cannot establish whether a call is phishing or fraud.':
       serious?'Strong scam warning phrases appear in your description. Do not act before independent verification.':
       findings.length?'Some warning phrases were detected. Independently verify the caller.':
       'No matching scam phrases were found. This is not proof that the call or number is safe.',
-    findings:[...findings.map(f=>({heading:f.heading,detail:f.detail})),
+    findings:[...findings.map(f=>({heading:f.heading,detail:f.detail,weight:f.high?55:20})),
       {heading:'No live identity or reputation verification',detail:'Only the text you provided was reviewed locally. Caller ID may be spoofed; no database, call logs, contacts or WhatsApp records were checked.'}]
   };
 }

@@ -3,13 +3,15 @@ import {analyzePhone,analyzeQRPayload,parseUPIQR,buildReport,companionAdvice,exp
 import {summarizePermissions} from './permission-dashboard.mjs';
 import {assessPhonePhishing} from './phone-phishing.mjs';
 const $=(s)=>document.querySelector(s);
+import {scorePanel} from './score.mjs';
 const bridge=()=>window.CyberShieldAndroid;
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);return e;};
 function output(id, content){const el=$('#'+id);if(!el)return;el.hidden=false;el.replaceChildren();if(typeof content==='string')el.textContent=content;else el.append(content);}
 function reportView(report){
  const section=node('div');section.append(node('strong',report.label||'Review result'),node('p',report.summary||'No definitive verification possible.'));
+ if(report.type==='call'||Number.isFinite(report.score))section.prepend(scorePanel(report));
  if(report.subject)section.append(node('p','Checked: '+String(report.subject).slice(0,180)));
- const list=node('ul');(report.findings||[]).forEach(f=>{const li=node('li');li.append(node('strong',f.heading),node('div',f.detail));list.append(li);});section.append(list);
+ const list=node('ul');(report.findings||[]).forEach(f=>{const li=node('li');li.append(node('strong',f.heading+(f.weight?' (+'+f.weight+')':'')),node('div',f.detail));list.append(li);});section.append(list);
  section.append(node('p','Important: No warning ≠ verified safe. This assessment is not a malware diagnosis.'));
  return section;
 }
@@ -219,3 +221,11 @@ on('#cs-phone-check','click',()=>{
  const el=$('#cs-security-guidance');if(el){el.textContent='To review your phone: 1. Run Google Play Protect. 2. Install Android security updates. 3. Review Settings → Privacy Dashboard for camera/microphone access. 4. Review Accessibility, Device admin apps, and Install unknown apps. 5. Remove apps you cannot verify. These checks cannot guarantee that there is no spyware or hacking.';}
  $('#cs-phone-checklist')?.scrollIntoView?.({behavior:'smooth',block:'center'});
 });
+
+for(const [input,outputs] of [
+ ['phone-input',['phone-result','phone-phishing-result','cs-phone-evidence','number-online-result']],
+ ['phone-scam-context',['phone-phishing-result']],
+ ['message-input',['message-result','cs-message-evidence-inline']]
+]){
+ on('#'+input,'input',()=>{for(const id of outputs)$('#'+id)?.replaceChildren();});
+}
