@@ -38,7 +38,14 @@ function translated(value){
  if(!ids.has(s)){
   const score=s.match(/^(\d+)% warning score$/);
   const heading=s.match(/^(.+?)( \(\+\d+\))$/);
-  if(score)output=lang.warning+' '+score[1]+' / 100';
+  if(s.startsWith('CyberShield · DNS evidence: ')){
+   output=s.slice(0,-1).split(' · ').map(x=>x.split(': ').map(lookup).join(': ')).join(' · ')+'.';
+  }else if(/^Web app: v[\d.]+ Latest signed Android beta: v/.test(s)){
+   output=s.replace('Web app',()=>lookup('Web app')).replace('Latest signed Android beta',()=>lookup('Latest signed Android beta')).replace('Check for an in-app update on your Android device.',()=>lookup('Check for an in-app update on your Android device.'));
+  }else if(/^Installed: v[\d.]+ The official release feed reports/.test(s)){
+   output=s.replace('Installed',()=>lookup('Installed')).replace('The official release feed reports',()=>lookup('The official release feed reports')).replace('No newer compatible version is announced.',()=>lookup('No newer compatible version is announced.'));
+  }else if(s===lang.check+' · Offline')output=lang.check+' · '+lookup('Offline');
+  else if(score)output=lang.warning+' '+score[1]+' / 100';
   else if(heading)output=lookup(heading[1])+heading[2];
   else if(s.startsWith('Could not verify. '))output=lookup('Could not verify.')+' '+lookup(s.slice(18));
   else if(s.includes(' · ')&&s.split(' · ').every(x=>ids.has(x)))output=s.split(' · ').map(lookup).join(' · ');
@@ -87,7 +94,7 @@ async function refresh(){
  status.textContent='';
  const missing=[];
  if(language!=='en')for(let section=0;section*100<labels.length;section++){
-  const key='cs-ui-0.9.13-'+language+'-'+section;
+  const key='cs-ui-'+([0,2,8].includes(section)?'0.9.14':'0.9.13')+'-'+language+'-'+section;
   const use=data=>{
    const entries=Object.entries(data);
    if(!entries.length||entries.some(([k,v])=>!/^\d+$/.test(k)||Math.floor(Number(k)/100)!==section||typeof v!=='string'||!v.trim()))throw Error();

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "channel": "beta",
-  "latestVersion": "0.9.13",
-  "versionCode": 23,
+  "latestVersion": "0.9.14",
+  "versionCode": 24,
   "published": false,
   "releasePage": "",
   "releaseNotes": "Expanded interface translations with bundled Malayalam and cached regional language packs.",
