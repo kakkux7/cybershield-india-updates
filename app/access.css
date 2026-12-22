@@ -1,0 +1,12 @@
+#cs-simple{background:linear-gradient(120deg,#0c2434,#113747);color:#f4fcff;padding:clamp(14px,3vw,24px);border:1px solid #32606b;border-radius:20px;margin:0 0 22px;display:grid;gap:12px;font:500 17px/1.55 system-ui,sans-serif}
+#cs-simple .cs-language-row,.cs-access-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#cs-simple label{font:650 18px/1.6 system-ui;letter-spacing:normal;color:#f7ffff;text-transform:none}
+#cs-simple select,#cs-simple textarea,.cs-access-actions button,.warning-score button{font:inherit;line-height:1.5;min-height:46px;border:1px solid #51808b;background:#0b202e;color:#ecffff;border-radius:12px;padding:10px 13px;max-width:100%;cursor:pointer}
+#cs-simple textarea{width:100%;cursor:text;min-height:76px;resize:vertical}
+.cs-access-actions button{flex:1 1 auto;font-size:16px}
+#cs-simple-check{background:#82f3ce;color:#08292d;font-weight:750}
+#cs-simple-output{padding:14px;border-inline-start:4px solid #9fdaff;background:#091c28;border-radius:8px}
+#cs-simple-output[data-level=high]{border-color:#ff8979}
+#cs-simple-output[data-level=caution]{border-color:#fac267}
+#cs-simple-status:empty,#cs-ai-status:empty{display:none}
+#cs-simple :focus-visible,.cs-access-actions button:focus-visible{outline:3px solid #fada91;outline-offset:2px}

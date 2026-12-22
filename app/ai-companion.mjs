@@ -1,5 +1,7 @@
 /** Small, user-initiated AI Companion on Home. No prompts stored or sent without consent. */
 import {companionAdvice} from './intelligence.mjs';
+import {lang,summary} from './voice.mjs';
+import {analyzeMessage} from './detector.mjs';
 const $=id=>document.getElementById(id);
 const toggle=$('cs-ai-toggle'),panel=$('cs-ai-panel'),close=$('cs-ai-close'),form=$('cs-ai-form'),question=$('cs-ai-question'),submit=$('cs-ai-submit'),answer=$('cs-ai-answer');
 let pending=false,revision=0;
@@ -23,19 +25,19 @@ form?.addEventListener('submit',async e=>{
  pending=true;submit.disabled=true;show('Asking the optional online AI provider…');
  try{
    if(typeof window.CyberShieldOnline?.request!=='function')throw Error('Connection is not ready');
-   const data=await window.CyberShieldOnline.request('companion',{question:q});
+   const data=await window.CyberShieldOnline.request('companion',{question:lang.code==='en'?q:'Reply in '+lang.name+' ('+lang.code+'). '+q});
    if(requestRevision!==revision)return;
    if(!data||typeof data.answer!=='string'||!data.answer.trim())throw Error('No usable live response');
    show((data.source||'Online AI')+' — AI guidance, not verified evidence:\n'+data.answer+'\n\n'+(data.important||'Verify independently.'));
  }catch{
    if(requestRevision!==revision)return;
-   show('LIVE AI UNAVAILABLE. Offline rule-based safety guidance (not generative AI):\n'+companionAdvice(q).answer);
+   show('LIVE AI UNAVAILABLE. Offline rule-based safety guidance (not generative AI):\n'+(lang.code==='en'?companionAdvice(q).answer:summary(analyzeMessage(q).score)));
  }finally{pending=false;submit.disabled=false;}
 });
 $('cs-ai-offline')?.addEventListener('click',()=>{
  revision++;
  const q=question.value.trim();
- try{show('OFFLINE RULE-BASED GUIDANCE (not generative AI):\n'+companionAdvice(q).answer);}
+ try{show('OFFLINE RULE-BASED GUIDANCE (not generative AI):\n'+(lang.code==='en'?companionAdvice(q).answer:summary(analyzeMessage(q).score)));}
  catch(e){show(e.message);}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)openPanel(false);});

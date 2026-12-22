@@ -1,3 +1,4 @@
+import {lang,summary,speak,stop} from './voice.mjs';
 import {warningTitle} from './detector.mjs';
 
 export function scorePanel(report){
@@ -26,5 +27,12 @@ export function scorePanel(report){
     report.level==='high'?'Stop. Do not pay or share codes. Contact the organisation directly.':
     'Check with the sender through a separate, trusted channel.');
   line('small','Warning points out of 100, capped at 100. This does not measure the chance of fraud or safety.');
+  const local=line('div',summary(report.score));
+  local.dir=lang.dir;local.lang=lang.code;local.dataset.localScore=String(report.score);
+  const listen=line('button','▶ '+lang.listen);
+  listen.type='button';
+  listen.onclick=()=>speak(summary(report.score),()=>listen.textContent=lang.error);
+  const halt=line('button','■');
+  halt.type='button';halt.setAttribute('aria-label','Stop');halt.onclick=stop;
   return box;
 }

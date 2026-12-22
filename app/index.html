@@ -14,7 +14,7 @@
   <title>CyberShield India · Beta</title>
   <link rel="stylesheet" href="./ai-companion.css" /><link rel="stylesheet" href="./easy-touch.css" /><link rel="stylesheet" href="./online.css" /><link rel="stylesheet" href="./device-security.css" /><link rel="stylesheet" href="./trust-insights.css" />
 <link rel="stylesheet" href="./community.css"/>
-</head>
+<link rel="stylesheet" href="./access.css"/></head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
@@ -27,13 +27,20 @@
         <button class="nav-btn" data-page="apps" type="button"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 11h6M10 17h4"/></svg></span><span class="nav-label">Apps</span><span class="nav-chevron" aria-hidden="true">›</span></button>
         <button class="nav-btn" data-page="guide" type="button"><span class="nav-icon"><svg class="" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 22 1.3-4.4 4.4 1.3L16.4 14l4.3-2-4.3-2 1.3-4.9L13.3 6 12 1.5 10.7 6 6.3 5.1 7.6 10l-4.3 2 4.3 2-1.3 4.9 4.4-1.3L12 22Z"/></svg></span><span class="nav-label">Guide</span><span class="nav-chevron" aria-hidden="true">›</span></button>
       </nav>
-      <div class="sidebar-bottom"><div class="privacy-card"><span class="privacy-dot"></span><strong>Private by design</strong><p>Local scans stay on your device. Online checks only send data when you consent.</p></div><div class="sidebar-footer">Version 0.9.10 · Evidence-led beta</div></div>
+      <div class="sidebar-bottom"><div class="privacy-card"><span class="privacy-dot"></span><strong>Private by design</strong><p>Local scans stay on your device. Online checks only send data when you consent.</p></div><div class="sidebar-footer">Version 0.9.11 · Evidence-led beta</div></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="mobile-brand"><span class="brand-mark">✦</span><b>CyberShield <span>India</span></b></div><span class="topbar-label">CYBER SAFETY PLATFORM</span><div class="right-info"><span class="online-indicator"></span> ON-DEVICE ANALYSIS <span class="beta-tag">BETA v0.9.10</span></div></header>
+      <header class="topbar"><div class="mobile-brand"><span class="brand-mark">✦</span><b>CyberShield <span>India</span></b></div><span class="topbar-label">CYBER SAFETY PLATFORM</span><div class="right-info"><span class="online-indicator"></span> ON-DEVICE ANALYSIS <span class="beta-tag">BETA v0.9.11</span></div></header>
       <div class="content">
         <section class="page" id="page-home">
-          <div class="home-intro"><span class="home-intro-mark"><span class="pulse-dot"></span> YOUR DIGITAL SAFETY DESK</span><span class="home-intro-side">INDIA · PRIVATE BETA</span></div>
+          <section id="cs-simple">
+ <div class="cs-language-row"><label id="cs-simple-label" for="cs-simple-input"></label>
+ <label>🌐 <select aria-label="Language / भाषा / ഭാഷ" id="cs-languages"></select></label></div>
+ <textarea id="cs-simple-input" rows="2" maxlength="5000" autocomplete="off" dir="auto" spellcheck="false"></textarea>
+ <div class="cs-access-actions"><button type="button" id="cs-simple-check"></button><button type="button" id="cs-simple-speak"></button><button type="button" id="cs-simple-listen"></button><button type="button" id="cs-simple-stop" aria-label="Stop">■</button></div>
+ <div role="status" id="cs-simple-output" hidden></div><div role="status" id="cs-simple-status"></div>
+</section>
+<div class="home-intro"><span class="home-intro-mark"><span class="pulse-dot"></span> YOUR DIGITAL SAFETY DESK</span><span class="home-intro-side">INDIA · PRIVATE BETA</span></div>
           <div class="welcome-panel">
             <div class="welcome-copy">
               <span class="welcome-kicker">STAY SHARP. STAY SECURE.</span>
@@ -76,7 +83,8 @@
   <p>Ask about suspicious links, scams, UPI, app permissions or cyber safety. AI can make mistakes and does not verify identities.</p>
   <form id="cs-ai-form"><label for="cs-ai-question">Your cyber-safety question</label><textarea id="cs-ai-question" maxlength="800" placeholder="How do I check a suspicious bank call?" required></textarea>
   <label><input type="checkbox" id="cs-ai-consent"/> I agree to send this question to the external AI provider. I removed OTPs, passwords and private information.</label>
-  <div class="cs-ai-actions"><button class="btn btn-primary" id="cs-ai-submit" type="submit">Ask live AI</button><button type="button" class="btn btn-secondary" id="cs-ai-offline">Offline guidance</button></div></form>
+  <div class="cs-access-actions"><button type="button" id="cs-ai-speak"></button><button type="button" id="cs-ai-listen"></button><button type="button" id="cs-ai-stop" aria-label="Stop">■</button></div><div role="status" id="cs-ai-status"></div>
+<div class="cs-ai-actions"><button class="btn btn-primary" id="cs-ai-submit" type="submit">Ask live AI</button><button type="button" class="btn btn-secondary" id="cs-ai-offline">Offline guidance</button></div></form>
   <p class="cs-ai-answer" id="cs-ai-answer" role="status" aria-live="polite" hidden></p>
  </aside></div>
            <button class="cs-update-banner" id="cs-update-banner" data-jump="guide" type="button" hidden>↻ CyberShield update available — open Guide to review changes</button>
@@ -232,7 +240,7 @@
               <div id="report-result" class="cyber-output" hidden aria-live="polite"></div></div>
             
             <div class="cyber-tool cyber-tool--wide" id="updates-panel">
-              <h3>↻ App updates & online connection <span id="update-count-badge" class="cs-ver-pill">v0.9.10</span></h3>
+              <h3>↻ App updates & online connection <span id="update-count-badge" class="cs-ver-pill">v0.9.11</span></h3>
               <p>Updates are checked whenever this app opens (and when you press Check). A verified, published update feed is required. Install from the official release page only; never from a message or random APK link.</p>
               <div class="cs-online-status"><span id="cs-connectivity-light" aria-hidden="true">●</span><span id="cs-connectivity-message">Checking server availability…</span></div>
               <button id="cs-refresh-status" class="btn btn-secondary" type="button">Check internet features</button>
@@ -241,7 +249,7 @@
               <p class="cyber-mini">Android requires your explicit approval to allow CyberShield to request an official signed APK installation. This permission cannot be enabled automatically; approve it only when you trust the app and release source.</p>
               <button id="cs-update-alerts" class="btn btn-secondary" type="button" hidden>Enable daily update reminders</button>
               <span id="cs-update-alert-state" class="cyber-mini"></span>
-              <div id="cs-update-details" class="cyber-output" role="status" aria-live="polite">Installed beta: v0.9.10. Update status not checked yet.</div>
+              <div id="cs-update-details" class="cyber-output" role="status" aria-live="polite">Installed beta: v0.9.11. Update status not checked yet.</div>
               <button id="cs-update-download" class="btn btn-primary" type="button" hidden>Download update in CyberShield</button>
               <button id="cs-update-install" class="btn btn-primary" type="button" hidden>Install downloaded update</button>
               <div id="cs-update-install-status" class="cyber-output" role="status" aria-live="polite" hidden></div>
@@ -290,5 +298,5 @@
   </div>
   <script type="module" src="./ai-companion.mjs"></script><script type="module" src="./app.mjs"></script><script type="module" src="./extras.mjs"></script><script type="module" src="./easy-touch.mjs"></script><script type="module" src="./online.mjs"></script><script type="module" src="./device-security.mjs"></script><script type="module" src="./trust-insights.mjs"></script><script type="module" src="./remote-config.mjs"></script>
 <script type="module" src="./community.mjs"></script>
-</body>
+<script type="module" src="./access.mjs"></script></body>
 </html>

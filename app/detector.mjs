@@ -140,6 +140,7 @@ export function similarScenario(text){
   }[topic];
 }
 
+import {languages} from './languages.mjs';
 const MESSAGE_RULES = [
   {regex:/\b(?:send|tell|give|read|share|forward)\b.{0,40}\b(?:six|four|4|6)[ -]?digits?\b|(?:aaru|6|naalu|4)\s*digit.{0,30}(?:paray|ayakk|thar|tharu)|(?:vanna|vannathaya)\s*code\s*(?:paray|ayakk|thar)/i,weight:35,heading:'Possible request for a login code',detail:'Keep verification digits private, even when someone avoids the word OTP.'},
   {regex:/(?:police|cbi|customs|പോലീസ്).{0,65}(?:video call|cut cheyy|paisa|panam|arrest|പണം)|video call.{0,20}(?:cut cheyyaruth|disconnect cheyyaruth)/i,weight:38,heading:'Possible digital arrest pressure',detail:'End the call. Verify any claim independently with the police. Do not transfer money.'},
@@ -161,6 +162,12 @@ export function analyzeMessage(input) {
   // Only suppress an entire, narrowly recognised advice sentence.
   const adviceOnly=/^(?:never|do not|don't) share (?:your |an )?(?:otp|pin|password)(?: with anyone)?[.!]?$/i.test(text);
   for (const rule of MESSAGE_RULES) if (!adviceOnly && rule.regex.test(text)) add(findings, rule.weight, rule.heading, rule.detail);
+  if(!adviceOnly && !findings.some(f=>f.weight===26) &&
+     (languages.some(l=>text.toLowerCase().includes(l.money)) || /paise bhejo|paisa bhej|panam anuppu|dabbu pampu|പൈസ അയക്ക|പണം അയച്ചു തര|पैसे भेजें/i.test(text)))
+    add(findings,26,'Payment request','Check with the recipient separately before transferring money.');
+  if(!adviceOnly && !findings.some(f=>f.weight===35) &&
+    /ഒടിപി|ഓടിപി|ഓ ടി പി|ஓடிபி|ஓ டி பி|ఓటీపీ|ಒಟಿಪಿ|ওটিপি|ઓટીપી|ਓਟੀਪੀ|او ٹی پی|ଓଟିପି|ओ टी पी|\bo[ .-]t[ .-]p\b/i.test(text))
+    add(findings,35,'Private code mentioned','Do not disclose a one-time code.');
   if(!adviceOnly && !findings.length){
     const suggestion=similarScenario(text);
     if(suggestion)add(findings,20,'Similar to an offline practice example',suggestion);
