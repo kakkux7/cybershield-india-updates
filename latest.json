@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "channel": "beta",
-  "latestVersion": "0.9.13",
-  "versionCode": 23,
+  "latestVersion": "0.9.14",
+  "versionCode": 24,
   "published": true,
-  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.13",
-  "releaseNotes": "Expanded Malayalam menus and warnings, regional navigation and cached translations. Some text may still appear in English.",
-  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.13/CyberShield-India-v0.9.13.apk",
-  "apkSha256": "21fe34f34048c392f432c11ed1532fd448732023956e689d22fc3202447a3dd2"
+  "releasePage": "https://github.com/kakkux7/cybershield-india-updates/releases/tag/v0.9.14",
+  "releaseNotes": "Improved Malayalam home screen, privacy controls, app availability, connectivity and update messages. Some regional translations require internet and may fall back to English.",
+  "apkUrl": "https://github.com/kakkux7/cybershield-india-updates/releases/download/v0.9.14/CyberShield-India-v0.9.14.apk",
+  "apkSha256": "cac97f40304732af351381f17917c3e4a033e788cfad5a4c318cd65ea4663677"
 }
